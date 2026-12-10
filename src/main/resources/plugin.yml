@@ -1,7 +1,7 @@
 name: HeartKills
 version: '${project.version}'
 main: com.example.heartkills.HeartKillsPlugin
-api-version: '1.21'
+api-version: '26.4'
 description: Gain a heart for every player kill. At max hearts, victims drop a heart item.
 commands:
   hearts:

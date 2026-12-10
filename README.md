@@ -1,6 +1,6 @@
 # HeartKills
 
-A Paper plugin (Minecraft 1.21.4+, Java 21).
+A Paper plugin for Minecraft 26.4+ (Java 25).
 
 - Every player kill gives the killer +1 heart (configurable).
 - Max hearts is 20 (configurable).
