@@ -1,0 +1,14 @@
+name: HeartKills
+version: '${project.version}'
+main: com.example.heartkills.HeartKillsPlugin
+api-version: '1.21'
+description: Gain a heart for every player kill. At max hearts, victims drop a heart item.
+commands:
+  hearts:
+    description: Admin command for HeartKills
+    usage: /<command> <give|set|get|reload>
+    permission: heartkills.admin
+permissions:
+  heartkills.admin:
+    description: Allows use of /hearts
+    default: op

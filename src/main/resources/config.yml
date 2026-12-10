@@ -1,0 +1,8 @@
+# Hearts every player starts with (vanilla = 10)
+starting-hearts: 10
+
+# Maximum hearts a player can have (20 hearts = 40 health)
+max-hearts: 20
+
+# Hearts gained per player kill
+hearts-per-kill: 1
