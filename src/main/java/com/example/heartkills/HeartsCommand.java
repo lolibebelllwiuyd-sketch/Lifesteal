@@ -42,6 +42,7 @@ public final class HeartsCommand implements TabExecutor {
             case "reload" -> {
                 plugin.reloadConfig();
                 manager.reloadSettings();
+                manager.reloadDisplay();
                 for (Player online : Bukkit.getOnlinePlayers()) {
                     manager.applyMaxHealth(online);
                 }

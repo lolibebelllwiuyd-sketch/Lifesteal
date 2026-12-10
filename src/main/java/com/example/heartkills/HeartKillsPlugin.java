@@ -13,7 +13,8 @@ public final class HeartKillsPlugin extends JavaPlugin {
         saveDefaultConfig();
         heartManager = new HeartManager(this);
 
-        getServer().getPluginManager().registerEvents(new HeartListener(this, heartManager), this);
+        Messages messages = new Messages(this, heartManager);
+        getServer().getPluginManager().registerEvents(new HeartListener(this, heartManager, messages), this);
 
         HeartsCommand command = new HeartsCommand(this, heartManager);
         if (getCommand("hearts") != null) {
@@ -21,9 +22,17 @@ public final class HeartKillsPlugin extends JavaPlugin {
             getCommand("hearts").setTabCompleter(command);
         }
 
-        // Re-apply health for anyone already online (e.g. after /reload)
+        // Create the heart counter, then re-apply health for anyone already online (e.g. after /reload)
+        heartManager.reloadDisplay();
         for (Player player : Bukkit.getOnlinePlayers()) {
             heartManager.applyMaxHealth(player);
+        }
+    }
+
+    @Override
+    public void onDisable() {
+        if (heartManager != null) {
+            heartManager.removeDisplay();
         }
     }
 

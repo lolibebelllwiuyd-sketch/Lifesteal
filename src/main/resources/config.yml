@@ -6,3 +6,35 @@ max-hearts: 20
 
 # Hearts gained per player kill
 hearts-per-kill: 1
+
+# Hearts a player loses when they are killed by another player (they never drop below 1 heart)
+hearts-lost-per-death: 1
+
+# Also lose hearts when dying to anything else (mobs, fall damage, lava, ...)
+lose-hearts-on-any-death: false
+
+# Show each player's hearts under their name tag (above their head)
+show-hearts-above-head: true
+
+# Announce to the whole server when someone reaches max hearts
+broadcast-max-reached: true
+
+# Chat messages use MiniMessage: https://docs.advntr.dev/minimessage
+# Set any message to "" to turn it off. Missing messages use the built-in default.
+# Placeholders:
+#   <prefix>  the prefix below      <hearts>  player's current hearts
+#   <max>     max hearts            <bar>     red/gray heart bar
+#   <victim>  player who was killed <amount>  hearts gained/lost
+#   <killer>  who killed you (death-lose only)
+#   <player>  player's name (broadcast-max only)
+messages:
+  prefix: "<dark_gray>[<red>♥<dark_gray>] <gray>"
+  kill-gain: "<prefix><green>You killed <white><victim><green>! <red>+<amount> ♥ <dark_gray>» <bar> <dark_gray>(<white><hearts><gray>/<white><max><dark_gray>)"
+  kill-maxed: "<prefix><gold>You're already at max hearts, so <white><victim> <gold>dropped a <red>♥ Heart <gold>for you to keep."
+  eat-gain: "<prefix><green>You ate a <red>♥ Heart<green>! <red>+1 ♥ <dark_gray>» <bar> <dark_gray>(<white><hearts><gray>/<white><max><dark_gray>)"
+  eat-maxed: "<prefix><red>You're already at max hearts <dark_gray>(<white><max><gray>/<white><max><dark_gray>)<red>. Keep the Heart for later!"
+  pickup: "<prefix><gray>You picked up a <red>♥ Heart<gray>. <white>Eat it <gray>to gain <red>+1 ♥<gray>."
+  max-reached: "<prefix><gold><bold>MAX HEARTS! <reset><gray>You reached <red><max> ♥<gray>. Your next kills drop Hearts."
+  broadcast-max: "<prefix><white><player> <gray>reached the maximum of <red><max> ♥<gray>!"
+  death-lose: "<prefix><white><killer> <red>took <amount> ♥ <red>from you! <dark_gray>» <bar> <dark_gray>(<white><hearts><gray>/<white><max><dark_gray>)"
+  death-lose-other: "<prefix><red>You died and lost <amount> ♥ <dark_gray>» <bar> <dark_gray>(<white><hearts><gray>/<white><max><dark_gray>)"

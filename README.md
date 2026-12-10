@@ -3,6 +3,7 @@
 A Paper plugin for Minecraft 26.4+ (Java 25).
 
 - Every player kill gives the killer +1 heart (configurable).
+- The player who gets killed loses a heart (configurable, never below 1 heart).
 - Max hearts is 20 (configurable).
 - If the killer is already at max hearts, the killed player drops a **Heart** item.
 - Heart items stack. Eat one (hold right-click, like normal food) to gain a heart.

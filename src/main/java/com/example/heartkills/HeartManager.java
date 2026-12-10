@@ -3,6 +3,7 @@ package com.example.heartkills;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
@@ -13,6 +14,11 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.components.FoodComponent;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.scoreboard.Criteria;
+import org.bukkit.scoreboard.DisplaySlot;
+import org.bukkit.scoreboard.Objective;
+import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.ScoreboardManager;
 
 import java.util.List;
 
@@ -25,6 +31,11 @@ public final class HeartManager {
     private int startingHearts;
     private int maxHearts;
     private int heartsPerKill;
+    private boolean showAboveHead;
+    private int heartsLostPerDeath;
+    private boolean loseOnAnyDeath;
+
+    private static final String DISPLAY_OBJECTIVE = "heartkills_hp";
 
     public HeartManager(HeartKillsPlugin plugin) {
         this.plugin = plugin;
@@ -38,6 +49,9 @@ public final class HeartManager {
         maxHearts = clamp(config.getInt("max-hearts", 20), 1, 512);
         startingHearts = clamp(config.getInt("starting-hearts", 10), 1, maxHearts);
         heartsPerKill = Math.max(1, config.getInt("hearts-per-kill", 1));
+        showAboveHead = config.getBoolean("show-hearts-above-head", true);
+        heartsLostPerDeath = Math.max(0, config.getInt("hearts-lost-per-death", 1));
+        loseOnAnyDeath = config.getBoolean("lose-hearts-on-any-death", false);
     }
 
     public int getMaxHearts() {
@@ -46,6 +60,14 @@ public final class HeartManager {
 
     public int getHeartsPerKill() {
         return heartsPerKill;
+    }
+
+    public int getHeartsLostPerDeath() {
+        return heartsLostPerDeath;
+    }
+
+    public boolean isLoseOnAnyDeath() {
+        return loseOnAnyDeath;
     }
 
     /** Hearts a player currently has (stored on the player, survives restarts). */
@@ -75,6 +97,13 @@ public final class HeartManager {
         return gained;
     }
 
+    /** Removes hearts (never below 1). Returns how many hearts were actually lost. */
+    public int removeHearts(Player player, int amount) {
+        int before = getHearts(player);
+        setHearts(player, before - amount);
+        return before - getHearts(player);
+    }
+
     /** Makes the player's max health match their stored hearts. */
     public void applyMaxHealth(Player player) {
         AttributeInstance attr = player.getAttribute(Attribute.MAX_HEALTH);
@@ -87,6 +116,61 @@ public final class HeartManager {
         }
         if (player.getHealth() > attr.getValue()) {
             player.setHealth(attr.getValue());
+        }
+        updateDisplay(player);
+    }
+
+    /** Creates (or removes, if disabled in config) the below-name heart counter and refreshes everyone. */
+    public void reloadDisplay() {
+        ScoreboardManager sbManager = Bukkit.getScoreboardManager();
+        if (sbManager == null) {
+            return;
+        }
+        Scoreboard board = sbManager.getMainScoreboard();
+        Objective objective = board.getObjective(DISPLAY_OBJECTIVE);
+
+        if (!showAboveHead) {
+            if (objective != null) {
+                objective.unregister();
+            }
+            return;
+        }
+
+        if (objective == null) {
+            objective = board.registerNewObjective(DISPLAY_OBJECTIVE, Criteria.DUMMY,
+                    Component.text("♥", NamedTextColor.RED));
+        }
+        objective.setDisplaySlot(DisplaySlot.BELOW_NAME);
+
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            updateDisplay(online);
+        }
+    }
+
+    /** Removes the below-name counter (used on plugin disable). */
+    public void removeDisplay() {
+        ScoreboardManager sbManager = Bukkit.getScoreboardManager();
+        if (sbManager == null) {
+            return;
+        }
+        Objective objective = sbManager.getMainScoreboard().getObjective(DISPLAY_OBJECTIVE);
+        if (objective != null) {
+            objective.unregister();
+        }
+    }
+
+    /** Shows the player's hearts under their name tag. */
+    private void updateDisplay(Player player) {
+        if (!showAboveHead) {
+            return;
+        }
+        ScoreboardManager sbManager = Bukkit.getScoreboardManager();
+        if (sbManager == null) {
+            return;
+        }
+        Objective objective = sbManager.getMainScoreboard().getObjective(DISPLAY_OBJECTIVE);
+        if (objective != null) {
+            objective.getScore(player.getName()).setScore(getHearts(player));
         }
     }
 
